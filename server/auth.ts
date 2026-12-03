@@ -60,7 +60,7 @@ authRouter.post("/auth/register", async (req: Request, res: Response) => {
         if (csrfSecret) req.session.csrfSecret = csrfSecret;
         req.session.userId = user.id;
         req.session.mfaVerified = !user.mfaEnabled;
-        req.session.save(() => res.status(201).json({ ...sanitizeUser(user), approvalStatus: "approved", isActive: true }));
+        req.session.save(() => res.status(201).json({ ...sanitizeUser(user), approvalStatus: "approved", isActive: true, mfaSetupRequired: process.env.MFA_ENFORCE_ADMIN === "true" && !user.mfaEnabled }));
       });
       return;
     }
@@ -104,7 +104,7 @@ authRouter.post("/auth/login", async (req: Request, res: Response) => {
       req.session.mfaVerified = !user.mfaEnabled;
       req.session.save(async () => {
         try { await markUserLogin(user.id); } catch (markError) { console.error("Unable to record login timestamp", markError); }
-        res.json({ ...sanitizeUser(user), mfaRequired: user.mfaEnabled && isAdminUser(user) });
+        res.json({ ...sanitizeUser(user), mfaRequired: user.mfaEnabled && isAdminUser(user), mfaSetupRequired: isAdminUser(user) && process.env.MFA_ENFORCE_ADMIN === "true" && !user.mfaEnabled });
       });
     });
   } catch (err) {
@@ -255,6 +255,14 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     if (!isAdminUser(user) && !(await canUserLogin(user))) {
       req.session.destroy(() => undefined);
       return res.status(403).json({ message: "Account is not approved for access", code: "ACCOUNT_NOT_APPROVED" });
+    }
+    if (isAdminUser(user) && (user.mfaEnabled || process.env.MFA_ENFORCE_ADMIN === "true")) {
+      if (!user.mfaEnabled) {
+        return res.status(403).json({ message: "Administrator MFA enrollment required", code: "MFA_SETUP_REQUIRED" });
+      }
+      if (!req.session.mfaVerified) {
+        return res.status(403).json({ message: "MFA verification required", code: "MFA_REQUIRED" });
+      }
     }
     return next();
   } catch (err) {

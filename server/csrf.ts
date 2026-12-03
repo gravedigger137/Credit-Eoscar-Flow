@@ -54,7 +54,7 @@ export function csrfTokenHandler(req: Request, res: Response) {
   res.json({ csrfToken: issueCsrfToken(req, res) });
 }
 
-export function csrfProtection(req: Request, res: Response, next: NextFunction) { return next();
+export function csrfProtection(req: Request, res: Response, next: NextFunction) {
   if (SAFE_METHODS.has(req.method) || isExempt(req)) {
     issueCsrfToken(req, res);
     return next();

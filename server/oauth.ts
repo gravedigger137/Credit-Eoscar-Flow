@@ -68,7 +68,7 @@ export function setupOAuth() {
         {
           clientID: process.env.GOOGLE_CLIENT_ID,
           clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-          callbackURL: `${getPublicAppUrl()}/api/auth/google/callback`,
+          callbackURL: `${getPublicAppUrl()}/api/v1/auth/google/callback`,
         },
         async (_accessToken, _refreshToken, profile, done) => {
           try {
@@ -93,7 +93,7 @@ export function setupOAuth() {
         {
           clientID: process.env.FACEBOOK_APP_ID,
           clientSecret: process.env.FACEBOOK_APP_SECRET,
-          callbackURL: `${getPublicAppUrl()}/api/auth/facebook/callback`,
+          callbackURL: `${getPublicAppUrl()}/api/v1/auth/facebook/callback`,
           profileFields: ["id", "displayName", "emails"],
         },
         async (_accessToken: string, _refreshToken: string, profile: any, done: any) => {
@@ -119,7 +119,7 @@ export function setupOAuth() {
         {
           clientID: process.env.GITHUB_CLIENT_ID,
           clientSecret: process.env.GITHUB_CLIENT_SECRET,
-          callbackURL: `${getPublicAppUrl()}/api/auth/github/callback`,
+          callbackURL: `${getPublicAppUrl()}/api/v1/auth/github/callback`,
         },
         async (_accessToken: string, _refreshToken: string, profile: any, done: any) => {
           try {
@@ -150,6 +150,7 @@ async function completeOAuthLogin(req: any, res: any) {
   }
 
   req.session.userId = user.id;
+  req.session.mfaVerified = !user.mfaEnabled && process.env.MFA_ENFORCE_ADMIN !== "true";
   try {
     await markUserLogin(user.id);
   } catch (err) {

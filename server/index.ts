@@ -33,6 +33,9 @@ const httpServer = createServer(app);
 const defaultAllowedOrigins = [
   "https://www.infinitearcadia.com",
   "https://infinitearcadia.com",
+  "https://credit.infinitearcadia.com",
+  "https://app.infinitearcadia.com",
+  "https://auth.infinitearcadia.com",
   "http://localhost:5000",
 ];
 
@@ -105,11 +108,9 @@ app.get("/ready", async (_req, res) => {
     checks.database = "unavailable";
   }
 
+  // AI is an optional integration; it must not make the HTTP service unhealthy.
   const ai = getAIProviderStatus();
   checks.aiProvider = ai.status;
-  if (!ai.configured) {
-    ok = false;
-  }
 
   res.status(ok ? 200 : 503).json({
     ok,

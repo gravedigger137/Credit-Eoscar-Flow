@@ -163,7 +163,7 @@ export function registerOAuthRoutes(app: any) {
   app.use(passport.initialize());
   app.use(passport.session());
 
-  if (process.env.GOOGLE_CLIENT_ID) {
+  if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
     app.get("/api/v1/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
     app.get(
       "/api/v1/auth/google/callback",
@@ -172,7 +172,7 @@ export function registerOAuthRoutes(app: any) {
     );
   }
 
-  if (process.env.FACEBOOK_APP_ID) {
+  if (process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET) {
     app.get("/api/v1/auth/facebook", passport.authenticate("facebook", { scope: ["email"] }));
     app.get(
       "/api/v1/auth/facebook/callback",
@@ -181,7 +181,7 @@ export function registerOAuthRoutes(app: any) {
     );
   }
 
-  if (process.env.GITHUB_CLIENT_ID) {
+  if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
     app.get("/api/v1/auth/github", passport.authenticate("github", { scope: ["user:email"] }));
     app.get(
       "/api/v1/auth/github/callback",
@@ -192,9 +192,9 @@ export function registerOAuthRoutes(app: any) {
 
   app.get("/api/v1/auth/providers", (_req: any, res: any) => {
     res.json({
-      google: !!process.env.GOOGLE_CLIENT_ID,
-      facebook: !!process.env.FACEBOOK_APP_ID,
-      github: !!process.env.GITHUB_CLIENT_ID,
+      google: !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+      facebook: !!(process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET),
+      github: !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET),
       twitter: !!process.env.TWITTER_API_KEY,
       linkedin: !!process.env.LINKEDIN_CLIENT_ID,
       apple: !!process.env.APPLE_CLIENT_ID,

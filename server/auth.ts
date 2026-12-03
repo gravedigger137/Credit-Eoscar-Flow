@@ -60,7 +60,7 @@ authRouter.post("/auth/register", async (req: Request, res: Response) => {
         if (csrfSecret) req.session.csrfSecret = csrfSecret;
         req.session.userId = user.id;
         req.session.mfaVerified = !user.mfaEnabled;
-        req.session.save(() => res.status(201).json({ ...sanitizeUser(user), approvalStatus: "approved", isActive: true }));
+        req.session.save(() => res.status(201).json({ ...sanitizeUser(user), approvalStatus: "approved", isActive: true, mfaSetupRequired: process.env.MFA_ENFORCE_ADMIN === "true" && !user.mfaEnabled }));
       });
       return;
     }

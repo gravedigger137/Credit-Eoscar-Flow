@@ -36,6 +36,10 @@ const defaultAllowedOrigins = [
   "https://credit.infinitearcadia.com",
   "https://app.infinitearcadia.com",
   "https://auth.infinitearcadia.com",
+  "https://bank.infinitearcadia.com",
+  "https://mifos.infinitearcadia.com",
+  "https://ai.infinitearcadia.com",
+  "https://fintech.infinitearcadia.com",
   "http://localhost:5000",
 ];
 
